@@ -654,6 +654,35 @@ describe('WorkspaceStylelintService worker crash handling', () => {
 	}, 20000);
 });
 
+describe('WorkspaceStylelintService with files that resolve different Stylelint packages', () => {
+	const workspaceFolder = __dirname;
+	const slowCodeFilename = path.join(workspaceFolder, 'local-stylelint-slow', 'test.css');
+	const codeFilename = path.join(workspaceFolder, 'local-stylelint', 'test.css');
+
+	let service: WorkspaceStylelintService;
+
+	const lint = (filename: string) =>
+		service.lint({
+			workspaceFolder,
+			runnerOptions: {},
+			options: { code: 'a {}', codeFilename: filename },
+		});
+
+	beforeEach(() => {
+		service = createTestContainerInstance().resolve(WorkspaceStylelintService);
+	});
+
+	afterEach(() => {
+		service.disposeAll();
+	});
+
+	test('lints each file with its own Stylelint package when linting concurrently', async () => {
+		const concurrentResults = await Promise.all([lint(slowCodeFilename), lint(codeFilename)]);
+
+		expect(concurrentResults).toEqual([await lint(slowCodeFilename), await lint(codeFilename)]);
+	});
+});
+
 describe('StylelintRunner with auto-fix', () => {
 	test('auto-fix should work properly if configs are defined', async () => {
 		expect.assertions(1);

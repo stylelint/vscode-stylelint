@@ -26,6 +26,7 @@ import {
 	type WorkerRequest,
 	type WorkerResolveConfigPayload,
 	type WorkerResolvePayload,
+	type WorkerResolveResult,
 	type WorkerResponse,
 } from './types.js';
 import { createWorkerLoggingService } from './worker-logging.service.js';
@@ -50,13 +51,12 @@ type StylelintResolutionTarget = {
 	resolvedPath: string;
 };
 
-const state: {
-	stylelint?: Stylelint;
-	entryPath?: string;
-	resolvedPath?: string;
+type LoadedStylelint = WorkerResolveResult & {
+	stylelint: Stylelint;
 	ruleMetadata?: RuleMetadataSnapshot;
-	version?: string;
-} = {};
+};
+
+let loadedStylelint: LoadedStylelint | undefined;
 
 /**
  * Tracks IDs of requests that were cancelled by the parent process. When a
@@ -314,32 +314,38 @@ async function resolveStylelintTarget(
 }
 
 /**
- * Ensures that the Stylelint module is loaded and ready for use.
+ * Ensures that the Stylelint module is loaded and ready for use. Callers use
+ * the returned module, as a concurrent request can load another one.
  */
 async function ensureStylelint(
 	stylelintPath?: string,
 	codeFilename?: string,
 	runnerOptions?: RunnerOptions,
-): Promise<void> {
+): Promise<LoadedStylelint> {
 	const target = await resolveStylelintTarget(stylelintPath, codeFilename, runnerOptions);
 
-	if (state.stylelint && state.resolvedPath === target.resolvedPath) {
-		return;
+	if (loadedStylelint?.resolvedPath === target.resolvedPath) {
+		return loadedStylelint;
 	}
 
 	try {
-		const { stylelint: loaded } = await loadStylelint(
+		const { stylelint: stylelintModule } = await loadStylelint(
 			packageRootFinder,
 			target.specifier,
 			target.requireFn,
 			target.entryPath,
 		);
+		const loaded: LoadedStylelint = {
+			stylelint: stylelintModule,
+			entryPath: target.entryPath,
+			resolvedPath: target.resolvedPath,
+			ruleMetadata: await snapshotRuleMetadata(stylelintModule),
+			version: await readPackageVersion(target.resolvedPath),
+		};
 
-		state.stylelint = loaded;
-		state.entryPath = target.entryPath;
-		state.resolvedPath = target.resolvedPath;
-		state.ruleMetadata = await snapshotRuleMetadata(loaded);
-		state.version = await readPackageVersion(target.resolvedPath);
+		loadedStylelint = loaded;
+
+		return loaded;
 	} catch (error) {
 		const code = (error as NodeJS.ErrnoException).code;
 		const isModuleNotFound = code === 'MODULE_NOT_FOUND' || code === stylelintNotFoundError;
@@ -358,7 +364,7 @@ async function ensureStylelint(
 async function handleResolve(
 	request: WorkerRequest & { type: 'resolve'; payload: WorkerResolvePayload },
 ): Promise<void> {
-	await ensureStylelint(
+	const { resolvedPath, entryPath, version } = await ensureStylelint(
 		request.payload.stylelintPath,
 		request.payload.codeFilename,
 		request.payload.runnerOptions,
@@ -368,18 +374,10 @@ async function handleResolve(
 		return;
 	}
 
-	if (!state.resolvedPath || !state.entryPath) {
-		throw createNotFoundError();
-	}
-
 	sendMessage({
 		id: request.id,
 		success: true,
-		result: {
-			resolvedPath: state.resolvedPath,
-			entryPath: state.entryPath,
-			version: state.version,
-		},
+		result: { resolvedPath, entryPath, version },
 	});
 }
 
@@ -389,7 +387,7 @@ async function handleResolve(
 async function handleLint(
 	request: WorkerRequest & { type: 'lint'; payload: WorkerLintPayload },
 ): Promise<void> {
-	await ensureStylelint(
+	const loaded = await ensureStylelint(
 		request.payload.stylelintPath,
 		request.payload.options.codeFilename,
 		request.payload.runnerOptions,
@@ -399,11 +397,7 @@ async function handleLint(
 		return;
 	}
 
-	if (!state.stylelint || !state.resolvedPath) {
-		throw createNotFoundError();
-	}
-
-	const linterResult = await state.stylelint.lint(request.payload.options);
+	const linterResult = await loaded.stylelint.lint(request.payload.options);
 
 	if (cancelledRequests.delete(request.id)) {
 		return;
@@ -415,9 +409,9 @@ async function handleLint(
 		id: request.id,
 		success: true,
 		result: {
-			resolvedPath: state.resolvedPath,
+			resolvedPath: loaded.resolvedPath,
 			linterResult: subsetResult,
-			ruleMetadata: state.ruleMetadata,
+			ruleMetadata: loaded.ruleMetadata,
 		},
 	});
 }
@@ -428,7 +422,7 @@ async function handleLint(
 async function handleResolveConfig(
 	request: WorkerRequest & { type: 'resolveConfig'; payload: WorkerResolveConfigPayload },
 ): Promise<void> {
-	await ensureStylelint(
+	const loaded = await ensureStylelint(
 		request.payload.stylelintPath,
 		request.payload.filePath,
 		request.payload.runnerOptions,
@@ -438,13 +432,9 @@ async function handleResolveConfig(
 		return;
 	}
 
-	if (!state.stylelint || !state.resolvedPath) {
-		throw createNotFoundError();
-	}
-
 	// resolveConfig was added in Stylelint 14.2.0.
-	const resolveConfigFn = state.stylelint.resolveConfig as
-		typeof state.stylelint.resolveConfig | undefined;
+	const resolveConfigFn = loaded.stylelint.resolveConfig as
+		typeof loaded.stylelint.resolveConfig | undefined;
 
 	let config: stylelint.Config | undefined;
 
@@ -460,7 +450,7 @@ async function handleResolveConfig(
 		id: request.id,
 		success: true,
 		result: {
-			resolvedPath: state.resolvedPath,
+			resolvedPath: loaded.resolvedPath,
 			config,
 		},
 	});

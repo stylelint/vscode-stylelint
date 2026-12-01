@@ -1,4 +1,5 @@
 import * as assert from 'node:assert/strict';
+import * as timers from 'node:timers/promises';
 import semver from 'semver';
 import stylelintPackage from 'stylelint/package.json';
 
@@ -54,29 +55,10 @@ export function describeOnVersion(
 }
 
 /**
- * Sleep for the specified number of milliseconds, or until the provided
- * AbortSignal is aborted.
- * @param ms The number of milliseconds to sleep.
- * @param signal An optional AbortSignal to cancel the sleep.
- * @returns A promise that resolves when the sleep is complete or aborted.
+ * Rejects when the provided AbortSignal is aborted.
  */
-export function sleep(ms: number, signal?: AbortSignal): Promise<void> {
-	if (signal?.aborted) {
-		return Promise.resolve();
-	}
-
-	return new Promise((resolve) => {
-		const timer = setTimeout(resolve, ms);
-
-		signal?.addEventListener(
-			'abort',
-			() => {
-				clearTimeout(timer);
-				resolve();
-			},
-			{ once: true },
-		);
-	});
+export async function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+	await timers.setTimeout(ms, undefined, { signal });
 }
 
 async function getWorkspaceFile(filePath: string): Promise<Uri> {
