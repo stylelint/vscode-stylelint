@@ -395,7 +395,7 @@
     "postcss-scss": "^4.0.9",
     "postcss-styled-syntax": "^0.7.4",
     "prettier": "^3.9.10",
-    "semver": "^7.8.5",
+    "semver": "^7.8.6",
     "stylelint": "^18.0.0",
     "stylelint-scss": "^7.4.0",
     "tsx": "^4.23.15",
