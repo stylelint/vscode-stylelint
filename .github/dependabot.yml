@@ -17,6 +17,14 @@ updates:
         patterns: ['vitest', '@vitest/*']
       vscode:
         patterns: ['vscode-*', '@vscode/*']
+      stylelint:
+        patterns: ['stylelint', 'stylelint-*']
+      production:
+        dependency-type: production
+        update-types: [minor, patch]
+      development:
+        dependency-type: development
+        update-types: [minor, patch]
     ignore:
       - dependency-name: '@types/vscode'
         update-types: [version-update:semver-minor]
