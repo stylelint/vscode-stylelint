@@ -366,8 +366,8 @@
   },
   "dependencies": {
     "@stylelint/language-server": "workspace:*",
-    "vscode-languageclient": "^11.0.0",
-    "vscode-languageserver": "^11.0.0"
+    "vscode-languageclient": "^12.0.0",
+    "vscode-languageserver": "^11.0.2"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
@@ -379,7 +379,7 @@
     "@vitest/eslint-plugin": "^1.6.28",
     "@vscode/test-cli": "^0.0.15",
     "@vscode/test-electron": "^3.0.0",
-    "@vscode/vsce": "^4.1.0",
+    "@vscode/vsce": "^4.1.1",
     "cspell": "^10.4.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.13.0",
