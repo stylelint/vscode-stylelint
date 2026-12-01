@@ -375,7 +375,7 @@
     "@stylelint/prettier-config": "^4.1.0",
     "@types/node": "<=22.22.3",
     "@types/vscode": "1.110.0",
-    "@vitest/coverage-v8": "^5.0.5",
+    "@vitest/coverage-v8": "^5.1.2",
     "@vitest/eslint-plugin": "^1.6.28",
     "@vscode/test-cli": "^0.0.15",
     "@vscode/test-electron": "^3.0.0",
