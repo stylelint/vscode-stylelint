@@ -366,7 +366,7 @@
   },
   "dependencies": {
     "@stylelint/language-server": "workspace:*",
-    "vscode-languageclient": "^11.0.0",
+    "vscode-languageclient": "^12.0.0",
     "vscode-languageserver": "^11.0.2"
   },
   "devDependencies": {
@@ -402,7 +402,7 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2",
-    "vscode-jsonrpc": "^10.0.0",
+    "vscode-jsonrpc": "^10.0.2",
     "vscode-languageserver-protocol": "^3.18.7",
     "vscode-languageserver-textdocument": "^1.0.12",
     "winston": "^3.19.0",
