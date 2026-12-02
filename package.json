@@ -396,7 +396,7 @@
     "postcss-styled-syntax": "^0.7.4",
     "prettier": "^3.10.1",
     "semver": "^7.8.5",
-    "stylelint": "^18.0.0",
+    "stylelint": "^18.1.0",
     "stylelint-scss": "^7.5.0",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
