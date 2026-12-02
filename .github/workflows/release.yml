@@ -91,7 +91,7 @@ jobs:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
 
       - name: Create draft GitHub release
-        uses: stylelint/changelog-to-github-release-action@67d028be65191cf17eba83ad9895362b1b9c9cbf # 0.6.1
+        uses: stylelint/changelog-to-github-release-action@103b4e34f3c759604821fcb75a165a2f8dd04540 # 0.6.2
         with:
           tag: ${{ needs.detect.outputs.extension-version }}
           name: 'vscode-stylelint ${{ needs.detect.outputs.extension-version }}'
