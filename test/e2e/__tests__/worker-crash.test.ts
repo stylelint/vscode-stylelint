@@ -16,8 +16,9 @@ import {
 const workspaceName = 'worker-crash';
 const targetFile = 'worker-crash/crash.css';
 const stateFile = '.stylelint-worker-crash-state.json';
+const suiteTimeoutMs = 120000;
 const crashAttemptTimeoutMs = 20000;
-const crashAttemptDeadlineMs = 2 * 60 * 1000;
+const crashAttemptDeadlineMs = suiteTimeoutMs / 2;
 
 /**
  * Gets the workspace folder for crash tests.
@@ -47,7 +48,7 @@ function isErrnoException(error: unknown): error is NodeJS.ErrnoException {
 /**
  * Reads the number of recorded crash attempts.
  */
-async function readCrashStateAttempts(): Promise<number> {
+async function readCrashStateAttempts(signal?: AbortSignal): Promise<number> {
 	try {
 		const raw = await fs.readFile(getCrashStatePath(), 'utf8');
 		const parsed = JSON.parse(raw) as { attempts?: number };
@@ -59,6 +60,13 @@ async function readCrashStateAttempts(): Promise<number> {
 			(error instanceof FileSystemError && error.code === 'FileNotFound')
 		) {
 			return 0;
+		}
+
+		// The worker empties the file before it writes the attempts.
+		if (error instanceof SyntaxError) {
+			await sleep(10, signal);
+
+			return readCrashStateAttempts(signal);
 		}
 
 		throw error;
@@ -76,11 +84,9 @@ async function waitForCrashAttempts(
 	const startedAt = Date.now();
 
 	while (Date.now() - startedAt < timeoutMs) {
-		if (signal?.aborted) {
-			return;
-		}
+		signal?.throwIfAborted();
 
-		const attempts = await readCrashStateAttempts();
+		const attempts = await readCrashStateAttempts(signal);
 
 		if (attempts >= minAttempts) {
 			return;
@@ -120,14 +126,12 @@ const crashTriggerFiles = [
  * Triggers crash attempts until the desired number is reached.
  */
 async function triggerCrashAttempts(desiredAttempts: number, signal?: AbortSignal) {
-	let attempts = await readCrashStateAttempts();
+	let attempts = await readCrashStateAttempts(signal);
 	let fileIndex = 0;
 	const deadline = Date.now() + crashAttemptDeadlineMs;
 
 	while (attempts < desiredAttempts) {
-		if (signal?.aborted) {
-			return;
-		}
+		signal?.throwIfAborted();
 
 		if (Date.now() >= deadline) {
 			throw new Error(
@@ -156,11 +160,7 @@ async function triggerCrashAttempts(desiredAttempts: number, signal?: AbortSigna
 			await closeAllEditors();
 		}
 
-		if (signal?.aborted) {
-			return;
-		}
-
-		attempts = await readCrashStateAttempts();
+		attempts = await readCrashStateAttempts(signal);
 		await sleep(500, signal);
 	}
 }
@@ -221,7 +221,7 @@ async function waitForDiagnosticsWithRetry(
 }
 
 describe('Worker crash recovery', function workerCrashRecovery() {
-	this.timeout(120000);
+	this.timeout(suiteTimeoutMs);
 
 	restoreFile(targetFile);
 	restoreFile('worker-crash/stylelint.config.js');
