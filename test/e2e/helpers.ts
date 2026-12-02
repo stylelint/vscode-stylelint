@@ -55,7 +55,12 @@ export function describeOnVersion(
 }
 
 /**
- * Rejects when the provided AbortSignal is aborted.
+ * Sleep for the specified number of milliseconds, or until the provided
+ * AbortSignal is aborted.
+ * @param ms The number of milliseconds to sleep.
+ * @param signal An optional AbortSignal to cancel the sleep.
+ * @returns A promise that resolves when the sleep is complete, or rejects
+ * when the signal is aborted.
  */
 export async function sleep(ms: number, signal?: AbortSignal): Promise<void> {
 	await timers.setTimeout(ms, undefined, { signal });
