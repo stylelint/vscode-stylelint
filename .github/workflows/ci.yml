@@ -11,6 +11,10 @@ on:
       - '**'
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   lint:
     uses: stylelint/.github/.github/workflows/call-lint.yml@c7bd02a469ce20d1f3a35b7561b99262cba9a683 # 2.0.0
@@ -25,8 +29,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         stylelint: ['14', '15', '16', '17', '18']
+        include:
+          # GitHub is short of macOS arm64 runners, so macOS runs one version.
+          # See https://github.com/orgs/community/discussions/211885
+          - os: macos-latest
+            stylelint: '18'
     timeout-minutes: 30
     permissions:
       contents: read
