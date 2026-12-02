@@ -409,6 +409,7 @@
     "wireit": "^0.15.0"
   },
   "overrides": {
+    "minimatch@^10": "^11.0.9",
     "mocha": {
       "diff": "^8.0.3",
       "serialize-javascript": "^7.0.3"
