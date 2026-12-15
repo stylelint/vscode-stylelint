@@ -409,7 +409,7 @@
     "wireit": "^0.15.0"
   },
   "overrides": {
-    "minimatch@^10": "^11.0.9",
+    "minimatch@^10": "^11.0.12",
     "mocha": {
       "diff": "^8.0.3",
       "serialize-javascript": "^7.0.3"
@@ -419,6 +419,9 @@
     },
     "stylelint-scss": {
       "stylelint": "$stylelint"
+    },
+    "test-exclude": {
+      "minimatch": "^11.0.12"
     },
     "vitest": {
       "vite": "^7.3.1"
