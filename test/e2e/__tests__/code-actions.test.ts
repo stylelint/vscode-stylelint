@@ -1,6 +1,6 @@
 import * as assert from 'node:assert/strict';
 import { EOL } from 'node:os';
-import * as semver from 'semver';
+import { satisfies } from 'verkit';
 
 import { workspace, Selection, Position } from 'vscode';
 
@@ -57,7 +57,7 @@ describe('Code actions', () => {
 	});
 
 	// eslint-disable-next-line @typescript-eslint/no-require-imports
-	const hasEditInfo = semver.satisfies(require('stylelint/package.json').version, '>=16.15', {
+	const hasEditInfo = satisfies(require('stylelint/package.json').version, '>=16.15', {
 		includePrerelease: true,
 	});
 

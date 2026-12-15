@@ -1,4 +1,4 @@
-import semver from 'semver';
+import { coerce, isLessThan } from 'verkit';
 import type { Connection, TextDocumentChangeEvent } from 'vscode-languageserver';
 import type LSP from 'vscode-languageserver-protocol';
 import type { TextDocument } from 'vscode-languageserver-textdocument';
@@ -140,13 +140,13 @@ export class OldStylelintWarningLspService {
 		}
 
 		try {
-			const coerced = semver.coerce(stylelintVersion);
+			const coerced = coerce(stylelintVersion);
 
 			if (!coerced) {
 				throw new Error(`Could not coerce version "${stylelintVersion}"`);
 			}
 
-			return semver.lt(coerced, '14.0.0') ? stylelintVersion : undefined;
+			return isLessThan(coerced, '14.0.0') ? stylelintVersion : undefined;
 		} catch (error) {
 			this.#logger?.debug('Stylelint version could not be parsed', {
 				uri: document.uri,

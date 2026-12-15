@@ -1,8 +1,8 @@
 import { rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { execa } from 'execa';
+import { x } from 'tinyexec';
 import { stderr, stdout, exit, argv } from 'node:process';
-import { satisfies, validRange } from 'semver';
+import { normalizeRange, satisfies } from 'verkit';
 import packageConfig from '../package.json' with { type: 'json' };
 
 function usage() {
@@ -128,8 +128,9 @@ stderr.write(`>>> Installing packages: ${packageArgs.join(' ')}\n`);
 const workspaceArgs = ['--workspaces', '--include-workspace-root'];
 
 const install = () =>
-	execa('npm', ['install', '--force', '--no-save', ...workspaceArgs, ...packageArgs], {
-		stdio: 'inherit',
+	x('npm', ['install', '--force', '--no-save', ...workspaceArgs, ...packageArgs], {
+		throwOnError: true,
+		nodeOptions: { stdio: 'inherit' },
 	});
 
 const gitSpecPattern = /^(?:git\+)?(?:https?|ssh):\/\/|^(?:git|github):|\.git(?:#|$)/i;
@@ -190,28 +191,13 @@ const collectInstalledCopies = (listOutput: string, pkg: string): InstalledCopie
 };
 
 const readInstalled = async (pkg: string): Promise<InstalledCopies> => {
-	try {
-		const result = await execa('npm', ['list', pkg, '--depth=0', '--json', ...workspaceArgs], {
-			stderr: 'pipe',
-			stdout: 'pipe',
-		});
+	const result = await x('npm', ['list', pkg, '--depth=0', '--json', ...workspaceArgs]);
 
+	// npm exits non-zero for a missing or invalid package, but still prints the JSON.
+	try {
 		return collectInstalledCopies(result.stdout, pkg);
 	} catch (error) {
-		if (
-			typeof error === 'object' &&
-			error !== null &&
-			'stdout' in error &&
-			typeof error.stdout === 'string'
-		) {
-			try {
-				return collectInstalledCopies(error.stdout, pkg);
-			} catch {
-				// Ignore, fall through to throwing the original error.
-			}
-		}
-
-		if (typeof error === 'object' && error !== null && 'exitCode' in error) {
+		if (result.exitCode !== 0) {
 			return { root: null, workspaces: new Map() };
 		}
 
@@ -224,8 +210,8 @@ const resolveGitSha = async (spec: string): Promise<string | null> => {
 	const targetRef = ref ?? 'HEAD';
 
 	try {
-		const { stdout: refs } = await execa('git', ['ls-remote', url, targetRef], {
-			stderr: 'pipe',
+		const { stdout: refs } = await x('git', ['ls-remote', url, targetRef], {
+			throwOnError: true,
 		});
 		const line = refs.split('\n').find((entry) => entry.trim().length > 0);
 		const sha = line?.split(/\s+/)[0];
@@ -274,7 +260,7 @@ const matchesSpec = (
 		return desired === from || desired === resolved;
 	}
 
-	const range = validRange(desiredSpec);
+	const range = normalizeRange(desiredSpec);
 
 	if (!range) {
 		return installed.version === desiredSpec;

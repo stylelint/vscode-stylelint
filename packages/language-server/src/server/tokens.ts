@@ -1,12 +1,11 @@
 // @no-unit-test -- No logic, just DI token definitions.
 
-import type pathIsInside from 'path-is-inside';
 import type { Connection, TextDocuments } from 'vscode-languageserver';
 import type { TextDocument } from 'vscode-languageserver-textdocument';
 import type { URI } from 'vscode-uri';
 import type winston from 'winston';
 import { createToken } from '../di/tokens.js';
-import type { normalizeFsPath } from './utils/index.js';
+import type { normalizeFsPath, pathIsInside } from './utils/index.js';
 import type { WorkspaceStylelintService } from './services/stylelint-runtime/workspace-stylelint.service.js';
 
 // Node.js modules
