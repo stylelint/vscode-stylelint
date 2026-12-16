@@ -1,4 +1,4 @@
-import semver from 'semver';
+import { rangesIntersect, satisfies } from 'verkit';
 import { version as stylelintVersion } from 'stylelint/package.json';
 import { describe, SuiteFactory, test, TestFunction } from 'vitest';
 
@@ -13,7 +13,7 @@ export function testOnVersion(
 ): void {
 	const testName = `(Stylelint ${versionRange}) ${name.toString()}`;
 
-	if (semver.satisfies(stylelintVersion, versionRange, { includePrerelease: true })) {
+	if (satisfies(stylelintVersion, versionRange, { includePrerelease: true })) {
 		// eslint-disable-next-line vitest/expect-expect, vitest/valid-title
 		test(testName, fn, options);
 	} else {
@@ -25,7 +25,7 @@ export function testOnVersion(
 function assertDisjoint(ranges: string[]): void {
 	for (let i = 0; i < ranges.length; i++) {
 		for (let j = i + 1; j < ranges.length; j++) {
-			if (semver.intersects(ranges[i], ranges[j], { includePrerelease: true })) {
+			if (rangesIntersect(ranges[i], ranges[j], { includePrerelease: true })) {
 				throw new Error(
 					`Ranges "${ranges[i]}" and "${ranges[j]}" overlap. ` +
 						'testOnVersions requires mutually exclusive ranges.',
@@ -57,7 +57,7 @@ export function describeOnVersion(
 ): void {
 	const describeName = `(Stylelint ${versionRange}) ${name.toString()}`;
 
-	if (semver.satisfies(stylelintVersion, versionRange, { includePrerelease: true })) {
+	if (satisfies(stylelintVersion, versionRange, { includePrerelease: true })) {
 		// eslint-disable-next-line vitest/valid-title, vitest/valid-describe-callback
 		describe(describeName, fn);
 	} else {

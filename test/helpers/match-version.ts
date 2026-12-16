@@ -1,4 +1,4 @@
-import semver from 'semver';
+import { satisfies } from 'verkit';
 import { version as stylelintVersion } from 'stylelint/package.json';
 
 /**
@@ -31,7 +31,7 @@ export function matchVersion<T, TDefault>(matches: MatchBlock<T, TDefault>): T |
 	const { default: defaultValue, ...rest } = matches;
 
 	for (const [versionRange, value] of Object.entries(rest)) {
-		if (semver.satisfies(stylelintVersion, versionRange, { includePrerelease: true })) {
+		if (satisfies(stylelintVersion, versionRange, { includePrerelease: true })) {
 			return value;
 		}
 	}

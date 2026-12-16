@@ -1,9 +1,8 @@
 import path from 'path';
-import pathIsInside from 'path-is-inside';
 import type stylelint from 'stylelint';
 import { URI } from 'vscode-uri';
 import { inject } from '../../../di/index.js';
-import { normalizeFsPath } from '../../utils/index.js';
+import { normalizeFsPath, pathIsInside } from '../../utils/index.js';
 import type { RunnerOptions } from '../../stylelint/types.js';
 import {
 	NormalizeFsPathToken,

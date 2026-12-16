@@ -4,7 +4,7 @@
 		"rootDir": "src",
 		"outDir": "build",
 		"lib": ["es2024", "ESNext.Array", "ESNext.Collection", "ESNext.Iterator"],
-		"types": ["node", "semver", "path-is-inside"],
+		"types": ["node"],
 		"sourceMap": true
 	},
 	"include": ["src/**/*"],
