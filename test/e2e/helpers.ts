@@ -1,6 +1,6 @@
 import * as assert from 'node:assert/strict';
 import * as timers from 'node:timers/promises';
-import semver from 'semver';
+import { satisfies } from 'verkit';
 import stylelintPackage from 'stylelint/package.json';
 
 import {
@@ -33,7 +33,7 @@ export function itOnVersion(
 ): Mocha.Test {
 	const testName = `(Stylelint ${versionRange}) ${name}`;
 
-	if (semver.satisfies(stylelintVersion, versionRange, { includePrerelease: true })) {
+	if (satisfies(stylelintVersion, versionRange, { includePrerelease: true })) {
 		return it(testName, fn);
 	}
 
@@ -47,7 +47,7 @@ export function describeOnVersion(
 ): Mocha.Suite | void {
 	const describeName = `(Stylelint ${versionRange}) ${name}`;
 
-	if (semver.satisfies(stylelintVersion, versionRange, { includePrerelease: true })) {
+	if (satisfies(stylelintVersion, versionRange, { includePrerelease: true })) {
 		return describe(describeName, fn);
 	}
 

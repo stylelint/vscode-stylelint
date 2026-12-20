@@ -1,3 +1,4 @@
+import path from 'node:path';
 import process from 'node:process';
 
 /**
@@ -22,4 +23,30 @@ export function normalizeFsPath(
 	}
 
 	return result;
+}
+
+/**
+ * Checks whether a path is the parent path or inside it. Returns false when
+ * either path is relative. Ignores case on Windows.
+ */
+export function pathIsInside(
+	childPath: string,
+	parentPath: string,
+	platform: NodeJS.Platform = process.platform,
+): boolean {
+	const pathModule = platform === 'win32' ? path.win32 : path.posix;
+
+	// path.relative would resolve a relative path against the working directory.
+	if (!pathModule.isAbsolute(childPath) || !pathModule.isAbsolute(parentPath)) {
+		return false;
+	}
+
+	const relativePath = pathModule.relative(parentPath, childPath);
+
+	return (
+		relativePath !== '..' &&
+		!relativePath.startsWith(`..${pathModule.sep}`) &&
+		// path.relative returns a child path on another Windows drive unchanged.
+		!pathModule.isAbsolute(relativePath)
+	);
 }

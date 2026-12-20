@@ -2,7 +2,6 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import readline from 'node:readline';
 import process from 'node:process';
-import glob from 'fast-glob';
 
 /**
  * Colours the given string in the given colour if using the terminal.
@@ -126,12 +125,6 @@ async function fileExists(filePath: string): Promise<boolean> {
 async function enforceUnitTestsPerFile(): Promise<void> {
 	const cwd = path.join(import.meta.dirname, '..');
 
-	const srcFiles = await glob(['src/**/*.{ts,js}', 'packages/language-server/src/**/*.{ts,js}'], {
-		cwd,
-		absolute: true,
-		ignore: ['**/__tests__', '**/index.{ts,js}', '**/types.{ts,js}', '**/__tests__/fixtures/**'],
-	});
-
 	const moduleMetadata = new Map<string, ModuleInfo>();
 	const handledExtraneousTestFiles = new Set<string>();
 
@@ -139,7 +132,11 @@ async function enforceUnitTestsPerFile(): Promise<void> {
 	let totalMissing = 0;
 	let totalExtraneous = 0;
 
-	for (const srcFile of srcFiles) {
+	for await (const file of fs.glob(
+		['src/**/*.{ts,js}', 'packages/language-server/src/**/*.{ts,js}'],
+		{ cwd, exclude: ['**/__tests__', '**/index.{ts,js}', '**/types.{ts,js}'] },
+	)) {
+		const srcFile = path.resolve(cwd, file);
 		const testFilePath = getTestFilePathForModule(srcFile);
 		const [hasTest, skipUnitTest] = await Promise.all([
 			fileExists(testFilePath),
@@ -178,15 +175,12 @@ async function enforceUnitTestsPerFile(): Promise<void> {
 	}
 
 	// Check for extraneous unit test files without a corresponding module.
-	const testFiles = await glob(
+	for await (const file of fs.glob(
 		['src/**/__tests__/*.{ts,js}', 'packages/language-server/src/**/__tests__/*.{ts,js}'],
-		{
-			cwd,
-			absolute: true,
-		},
-	);
+		{ cwd },
+	)) {
+		const testFile = path.resolve(cwd, file);
 
-	for (const testFile of testFiles) {
 		if (handledExtraneousTestFiles.has(testFile)) {
 			continue;
 		}

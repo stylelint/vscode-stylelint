@@ -2,7 +2,6 @@ import path from 'node:path';
 import process from 'node:process';
 import { rm } from 'node:fs/promises';
 import * as esbuild from 'esbuild';
-import glob from 'fast-glob';
 
 const rootDir = path.resolve(import.meta.dirname, '..');
 
@@ -18,9 +17,7 @@ async function bundle(): Promise<void> {
 		'packages/language-server/build/server/worker/worker-entry.js',
 	];
 
-	for (const item of await glob('dist/*', { cwd: rootDir })) {
-		await rm(item);
-	}
+	await rm(path.join(rootDir, 'dist'), { recursive: true, force: true });
 
 	const options: esbuild.BuildOptions = {
 		absWorkingDir: rootDir,

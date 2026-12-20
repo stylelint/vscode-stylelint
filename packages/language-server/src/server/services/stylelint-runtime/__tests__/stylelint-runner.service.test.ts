@@ -1,5 +1,5 @@
 import path from 'node:path';
-import semver from 'semver';
+import { satisfies } from 'verkit';
 import type stylelint from 'stylelint';
 import { version as stylelintVersion } from 'stylelint/package.json';
 import { beforeEach, describe, expect, it, test, vi } from 'vitest';
@@ -548,7 +548,7 @@ describe('StylelintRunner', () => {
 		);
 	});
 
-	if (semver.satisfies(stylelintVersion, '>=16.15', { includePrerelease: true })) {
+	if (satisfies(stylelintVersion, '>=16.15', { includePrerelease: true })) {
 		it('should be possible to get the original warning via getWarning', async () => {
 			expect.assertions(1);
 
