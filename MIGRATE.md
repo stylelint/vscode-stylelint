@@ -20,7 +20,7 @@ It requires VS Code version 1.103.0 or later.
 
 vscode-stylelint 1.x expects to use Stylelint 14 at minimum. Usage with prior versions of Stylelint is no longer supported. While older versions may continue to work for a while, you may encounter unexpected behaviour. You should upgrade your copy of Stylelint to version 14 or later for the best experience.
 
-The `syntax` and `configOverrides` options have been removed from Stylelint 14 and this extension. See the [following section](#%EF%B8%8F-only-css-and-postcss-are-validated-by-default) for information on how to use different syntaxes.
+The `syntax` and `configOverrides` options have been removed from Stylelint 14 and this extension. See the [following section](#only-css-and-postcss-are-validated-by-default) for information on how to use different syntaxes.
 
 ### Stylelint is No Longer Bundled
 
@@ -37,7 +37,7 @@ In current versions of the extension, the extension only supports validating CSS
 1. Install the PostCSS syntax for the language you want to validate into your workspace, e.g. [postcss-scss](https://www.npmjs.com/package/postcss-scss).
    <!-- prettier-ignore -->
    <!-- cspell:disable-next-line -->
-1. Configure Stylelint to use the syntax by providing the module name in the [`customSyntax`](https://stylelint.io/user-guide/usage/options/#customsyntax) option using overrides (or use the [corresponding option](#stylelintcustomsyntax) in this extension's settings).
+1. Configure Stylelint to use the syntax by providing the module name in the [`customSyntax`](https://stylelint.io/user-guide/usage/options/#customsyntax) option using overrides (or use the [corresponding option](README.md#stylelintcustomsyntax) in this extension's settings).
 
    Example Stylelint config:
 
@@ -55,7 +55,7 @@ In current versions of the extension, the extension only supports validating CSS
     <!-- prettier-ignore -->
     <!-- cspell:disable-next-line -->
 
-1. Add the [language identifiers](https://code.visualstudio.com/docs/languages/overview#_language-identifier) for the documents you want to validate to the extension's workspace or user settings using the [`stylelint.validate`](#stylelintvalidate) option.
+1. Add the [language identifiers](https://code.visualstudio.com/docs/languages/overview#_language-identifier) for the documents you want to validate to the extension's workspace or user settings using the [`stylelint.validate`](README.md#stylelintvalidate) option.
 
    Example VS Code config:
 
