@@ -378,7 +378,7 @@
     "@vitest/coverage-v8": "^5.0.5",
     "@vitest/eslint-plugin": "^1.6.28",
     "@vscode/test-cli": "^0.0.15",
-    "@vscode/test-electron": "^3.0.0",
+    "@vscode/test-electron": "^4.0.0",
     "@vscode/vsce": "^4.1.0",
     "cspell": "^10.6.0",
     "esbuild": "^0.28.2",
